@@ -3,26 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KC Land Bank Parcels</title>
+<title>Mapping the Land Bank</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
   html, body { margin:0; height:100%; background:#1d1d1d; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
   #map { position:absolute; inset:0; }
+
+  .site-header { position:fixed; top:0; left:0; right:0; z-index:1500; height:110px; pointer-events:none;
+                 background:linear-gradient(to bottom, #000 0%, #000 50%, rgba(0,0,0,.55) 72%, rgba(0,0,0,0) 100%); }
+  .site-header nav { pointer-events:auto; display:flex; align-items:center; gap:10px; height:58px; padding:0 18px;
+                     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .site-header .brand { color:#fff; font:600 17px "Times New Roman", Times, serif; margin-right:auto; letter-spacing:.01em;
+                        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .site-header a.nav { color:#fff; text-decoration:none; font-size:14px; padding:7px 14px; border-radius:999px;
+                       border:1px solid rgba(255,255,255,.45); white-space:nowrap; transition:background .15s, color .15s; }
+  .site-header a.nav:hover { background:rgba(255,255,255,.15); }
+  .site-header a.nav.current { background:#fff; color:#000; border-color:#fff; }
+  @media (max-width: 720px) { .site-header .brand { display:none; } .site-header nav { gap:6px; padding:0 10px; }
+                              .site-header a.nav { font-size:12px; padding:6px 9px; } }
+
+  .leaflet-top { top: 74px; }
   /* Ladybug cursor (hotspot at the tip of the head) */
   #map, #map .leaflet-container, #map .leaflet-grab, #map .leaflet-dragging .leaflet-grab,
   #map .leaflet-interactive, #map.leaflet-container { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E %3Cg stroke='%23111' stroke-width='1.4' stroke-linecap='round' fill='none'%3E %3Cpath d='M13 6 L10 1.5'/%3E%3Cpath d='M19 6 L22 1.5'/%3E %3Cpath d='M8 14 L3 12'/%3E%3Cpath d='M7.5 19 L2.5 19'/%3E%3Cpath d='M8 24 L3.5 27'/%3E %3Cpath d='M24 14 L29 12'/%3E%3Cpath d='M24.5 19 L29.5 19'/%3E%3Cpath d='M24 24 L28.5 27'/%3E%3C/g%3E %3Cellipse cx='16' cy='7.5' rx='5' ry='4' fill='%23111'/%3E %3Ccircle cx='14' cy='6.5' r='1' fill='%23fff'/%3E%3Ccircle cx='18' cy='6.5' r='1' fill='%23fff'/%3E %3Cellipse cx='16' cy='19' rx='9.5' ry='10.5' fill='%23e01b24' stroke='%23111' stroke-width='1.2'/%3E %3Cpath d='M16 9 L16 29.5' stroke='%23111' stroke-width='1.3'/%3E %3Ccircle cx='11.5' cy='15' r='2' fill='%23111'/%3E%3Ccircle cx='20.5' cy='15' r='2' fill='%23111'/%3E %3Ccircle cx='10.5' cy='21.5' r='1.8' fill='%23111'/%3E%3Ccircle cx='21.5' cy='21.5' r='1.8' fill='%23111'/%3E %3Ccircle cx='13' cy='26' r='1.3' fill='%23111'/%3E%3Ccircle cx='19' cy='26' r='1.3' fill='%23111'/%3E %3Cellipse cx='12.5' cy='12' rx='1.6' ry='0.9' fill='%23fff' opacity='.55'/%3E %3C/svg%3E") 16 3, auto !important; }
-  .top10 { background:#fff; border-radius:4px; box-shadow:0 1px 5px rgba(0,0,0,.35); width:240px; font-size:13px; color:#222; }
-  .top10 > button { width:100%; display:flex; justify-content:space-between; align-items:center; border:none; background:none;
-                    padding:7px 10px; font:600 13px inherit; font-family:inherit; cursor:pointer; color:#222; }
-  .top10 > button .chev { transition:transform .2s; }
-  .top10.open > button .chev { transform:rotate(180deg); }
-  .top10 ol { display:none; margin:0; padding:0 0 4px; list-style:none; max-height:320px; overflow-y:auto; border-top:1px solid #eee; }
-  .top10.open ol { display:block; }
-  .top10 li { display:flex; align-items:center; gap:8px; padding:6px 10px; cursor:pointer; }
-  .top10 li:hover { background:#f2f2f2; }
-  .top10 .rank { width:18px; color:#888; font-variant-numeric:tabular-nums; text-align:right; }
-  .top10 .sw { width:12px; height:12px; border-radius:3px; border:1px solid rgba(0,0,0,.3); flex:none; }
   .ctl { background:#fff; border:none; border-radius:4px; box-shadow:0 1px 5px rgba(0,0,0,.35);
          padding:6px 10px; font:13px/1.2 inherit; font-family:inherit; cursor:pointer; color:#222; }
   .ctl:hover { background:#f2f2f2; }
@@ -30,7 +34,7 @@
              background:rgba(0,0,0,.72); color:#fff; padding:10px 18px; border-radius:6px;
              font-size:18px; font-weight:600; letter-spacing:.01em; pointer-events:none;
              opacity:0; transition:opacity .6s; white-space:nowrap; }
-  #skip { position:absolute; left:50%; top:12px; transform:translateX(-50%); z-index:1000; }
+  #skip { position:absolute; left:50%; top:84px; transform:translateX(-50%); z-index:1000; }
   .zip-label, .dist-label { background:none; border:none; }
   .zip-label div { font-weight:800; font-size:20px; color:#d00000; white-space:nowrap;
                    text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff; transform:translate(-50%,-50%);
@@ -68,9 +72,10 @@
 </head>
 <body>
 <div id="map"></div>
+<header class="site-header"><nav><span class="brand">The Future of Land Bank Properties in Kansas City</span><a class="nav" href="index.html">&#8962; Home</a><a class="nav current" href="map.html" aria-current="page">Mapping the Land Bank</a><a class="nav" href="assets.html">Imagining Community-Based Assets</a></nav></header>
 <div id="caption"></div>
 <button id="skip" class="ctl">Skip intro &#9654;&#9654;</button>
-<div id="err" style="display:none;position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:2000;
+<div id="err" style="display:none;position:absolute;top:120px;left:50%;transform:translateX(-50%);z-index:2000;
   background:#b00020;color:#fff;padding:10px 14px;border-radius:6px;font-size:13px;max-width:80%"></div>
 <script>
 window.addEventListener('error', e => {
@@ -265,23 +270,6 @@ function button(label, pos, onClick) {
     L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', onClick); return b; } });
   map.addControl(new C());
 }
-// Top 10 sites: highest score first, larger lots break ties
-const Top10 = L.Control.extend({ options: { position: 'topright' }, onAdd() {
-  const d = L.DomUtil.create('div', 'top10');
-  d.innerHTML = '<button type="button" aria-expanded="false">Top 10 sites <span class="chev">&#9662;</span></button><ol></ol>';
-  const btn = d.querySelector('button'), ol = d.querySelector('ol');
-  const ranked = parcelLayer.getLayers().filter(l => l._p.score != null)
-    .sort((a, b) => (b._p.score - a._p.score) || (b._p.sqft - a._p.sqft)).slice(0, 10);
-  ranked.forEach((l, i) => {
-    const li = L.DomUtil.create('li', '', ol);
-    li.innerHTML = `<span class="rank">${i + 1}</span><span class="sw" style="background:${l._p.color}"></span><span>${esc(l._p.address)}</span>`;
-    li.onclick = () => { if (running) finish();
-      map.flyToBounds(l.getBounds(), { maxZoom: 19, duration: 1.2 }); map.once('moveend', () => l.openPopup()); };
-  });
-  btn.onclick = () => { const open = d.classList.toggle('open'); btn.setAttribute('aria-expanded', open); };
-  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
-  return d; } });
-
 button('Zoom to parcels', 'topright', () => { if (!running) map.flyToBounds(parcelBounds, { padding: [60, 60], maxZoom: 18 }); });
 button('Replay intro', 'topright', playIntro);
 button('Fullscreen', 'topright', () => {
@@ -289,8 +277,6 @@ button('Fullscreen', 'topright', () => {
   else document.exitFullscreen();
 });
 document.addEventListener('fullscreenchange', () => setTimeout(() => map.invalidateSize(), 200));
-
-map.addControl(new Top10());
 
 const Search = L.Control.extend({ options: { position: 'topleft' }, onAdd() {
   const d = L.DomUtil.create('div', 'search');
@@ -308,6 +294,7 @@ const Search = L.Control.extend({ options: { position: 'topleft' }, onAdd() {
   });
   return d; } });
 map.addControl(new Search());
+map.zoomControl.remove(); map.zoomControl.addTo(map);   // put the zoom buttons below the search box
 
 const Legend = L.Control.extend({ options: { position: 'bottomright' }, onAdd() {
   const d = L.DomUtil.create('div', 'legend');
