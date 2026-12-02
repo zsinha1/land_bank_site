@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Guide</title>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; }
+  body { background:#2a2a2a; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+
+  .site-header { position:fixed; top:0; left:0; right:0; z-index:1500; height:110px; pointer-events:none;
+                 background:linear-gradient(to bottom, #000 0%, #000 50%, rgba(0,0,0,.55) 72%, rgba(0,0,0,0) 100%); }
+  .site-header nav { pointer-events:auto; display:flex; align-items:center; gap:10px; height:58px; padding:0 18px;
+                     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .site-header .brand { color:#fff; font:600 17px "Times New Roman", Times, serif; margin-right:auto; letter-spacing:.01em;
+                        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .site-header a.nav { color:#fff; text-decoration:none; font-size:14px; padding:7px 14px; border-radius:999px;
+                       border:1px solid rgba(255,255,255,.45); white-space:nowrap; transition:background .15s, color .15s; }
+  .site-header a.nav:hover { background:rgba(255,255,255,.15); }
+  .site-header a.nav.current { background:#fff; color:#000; border-color:#fff; }
+  @media (max-width: 720px) { .site-header .brand { display:none; } .site-header nav { gap:6px; padding:0 10px; }
+                              .site-header a.nav { font-size:12px; padding:6px 9px; } }
+
+  .stage { position:absolute; top:118px; bottom:72px; left:0; right:0; display:flex; align-items:center; justify-content:center; }
+  #book { width:100%; height:100%; }
+  #book .page { background:#fff; overflow:hidden; }
+  #book .page img { width:100%; height:100%; object-fit:contain; display:block; user-select:none; -webkit-user-drag:none; }
+  .controls { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:16px; }
+  .controls button { background:#fff; color:#000; border:none; border-radius:999px; padding:9px 20px; font-size:14px; cursor:pointer; }
+  .controls button:disabled { opacity:.35; cursor:default; }
+  .controls button:focus-visible { outline:3px solid #ffd60a; outline-offset:2px; }
+  .controls .count { min-width:120px; text-align:center; font-size:14px; color:#ddd; font-variant-numeric:tabular-nums; }
+  .hint { position:absolute; top:88px; left:0; right:0; text-align:center; font-size:12px; color:#aaa; }
+  .empty { max-width:520px; text-align:center; color:#ccc; line-height:1.5; padding:24px; }
+  /* page-flip library styles */
+  .stf__parent{position:relative;display:block;box-sizing:border-box;transform:translateZ(0);touch-action:pan-y}
+  .sft__wrapper{position:relative;width:100%;box-sizing:border-box}
+  .stf__parent canvas{position:absolute;width:100%;height:100%;left:0;top:0}
+  .stf__block{position:absolute;width:100%;height:100%;box-sizing:border-box;perspective:2000px}
+  .stf__item{display:none;position:absolute;transform-style:preserve-3d}
+  .stf__outerShadow,.stf__innerShadow,.stf__hardShadow,.stf__hardInnerShadow{position:absolute;left:0;top:0}
+  /* simple viewer used only if the flip library can't load */
+  .simple { position:relative; height:100%; aspect-ratio:var(--ar); max-width:92vw; background:#fff; perspective:1600px; }
+  .simple img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#fff; }
+</style>
+</head>
+<body>
+<header class="site-header"><nav><span class="brand">The Future of Land Bank Properties in Kansas City</span><a class="nav" href="index.html">&#8962; Home</a><a class="nav" href="map.html">Mapping the Land Bank</a><a class="nav" href="assets.html">Imagining Community-Based Assets</a><a class="nav current" href="guide.html" aria-current="page">Application Guide</a></nav></header>
+<div class="hint">Click a page, use the arrow keys, or the buttons below to turn pages</div>
+<div class="stage"><div id="book"></div></div>
+<div class="controls">
+  <button id="prev" type="button" aria-label="Previous page">&#8592; Previous</button>
+  <span class="count" id="count" aria-live="polite"></span>
+  <button id="next" type="button" aria-label="Next page">Next &#8594;</button>
+</div>
+<script>
+const PAGES = [{"src": "img/guide-page-001.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-002.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-003.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-004.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-005.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-006.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-007.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-008.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-009.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-010.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-011.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-012.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-013.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-014.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-015.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-016.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-017.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-018.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-019.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-020.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-021.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-022.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-023.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-024.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-025.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-026.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-027.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-028.jpg", "w": 1600, "h": 900}];          // [{src, w, h}]
+const book = document.getElementById('book');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+const countEl = document.getElementById('count');
+
+let spreads = false;
+function showCount(i) {
+  const two = spreads && i > 0 && i + 1 < PAGES.length;
+  countEl.textContent = two ? `Pages ${i + 1}\u2013${i + 2} of ${PAGES.length}` : `Page ${i + 1} of ${PAGES.length}`;
+  prevBtn.disabled = i <= 0; nextBtn.disabled = i >= PAGES.length - 1;
+}
+
+if (!PAGES.length) {
+  book.outerHTML = '<div class="empty">The flipbook pages haven’t been created yet. Put <b>guide.pdf</b> in the same folder as the CSV, run <code>pip install pymupdf</code>, then run the map script again.</div>';
+  document.querySelector('.controls').style.display = 'none';
+  document.querySelector('.hint').style.display = 'none';
+} else if (window.St && St.PageFlip) {
+  const W = PAGES[0].w, H = PAGES[0].h, landscape = W > H;
+  PAGES.forEach(p => {
+    const d = document.createElement('div'); d.className = 'page';
+    d.innerHTML = `<img src="${p.src}" alt="">`;
+    book.appendChild(d);
+  });
+  const flip = new St.PageFlip(book, {
+    width: W, height: H, size: 'stretch',
+    minWidth: landscape ? 100000 : 250,   // landscape pages: one page at a time
+    maxWidth: 2400, minHeight: 200, maxHeight: 3000,
+    showCover: true, usePortrait: true, maxShadowOpacity: 0.45,
+    mobileScrollSupport: false, flippingTime: 800,
+  });
+  flip.loadFromHTML(book.querySelectorAll('.page'));
+  spreads = flip.getOrientation() === 'landscape';
+  showCount(0);
+  flip.on('flip', e => showCount(e.data));
+  flip.on('changeOrientation', e => { spreads = e.data === 'landscape'; showCount(flip.getCurrentPageIndex()); });
+  prevBtn.onclick = () => flip.flipPrev();
+  nextBtn.onclick = () => flip.flipNext();
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); flip.flipNext(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flip.flipPrev(); }
+  });
+} else {
+  // Fallback: one page at a time with a turn animation
+  let i = 0;
+  book.innerHTML = '';
+  const box = document.createElement('div'); box.className = 'simple';
+  box.style.setProperty('--ar', PAGES[0].w + ' / ' + PAGES[0].h);
+  const img = document.createElement('img'); box.appendChild(img); book.appendChild(box);
+  book.style.display = 'flex'; book.style.justifyContent = 'center';
+  const go = n => { if (n < 0 || n >= PAGES.length) return;
+    const dir = n > i ? 1 : -1; i = n;
+    img.animate([{ transform: 'rotateY(0deg)', opacity: 1 }, { transform: `rotateY(${-90 * dir}deg)`, opacity: .4 }],
+                { duration: 220, easing: 'ease-in' }).onfinish = () => {
+      img.src = PAGES[i].src;
+      img.animate([{ transform: `rotateY(${90 * dir}deg)`, opacity: .4 }, { transform: 'rotateY(0deg)', opacity: 1 }],
+                  { duration: 260, easing: 'ease-out' });
+      showCount(i); };
+  };
+  img.src = PAGES[0].src; showCount(0);
+  box.onclick = e => { const r = box.getBoundingClientRect(); go(e.clientX - r.left < r.width / 3 ? i - 1 : i + 1); };
+  prevBtn.onclick = () => go(i - 1); nextBtn.onclick = () => go(i + 1);
+  document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+}
+</script>
+</body>
+</html>
