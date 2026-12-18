@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imagining Community-Based Assets</title>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 <style>
-  html, body { margin:0; height:100%; overflow:hidden; }
-  body { background:#2a2a2a; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  html, body { margin:0; min-height:100%; }
+  /* Butterfly mouse pointer on every element (links, buttons, map, flipbook) */
+  html, body, *, *::before, *::after { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E %3Cg stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='%23fff'%3E %3Cpath d='M15.3 8.5 Q13.5 4.5 10.8 2.8' fill='none'/%3E%3Cpath d='M16.7 8.5 Q18.5 4.5 21.2 2.8' fill='none'/%3E %3Ccircle cx='10.8' cy='2.8' r='1'/%3E%3Ccircle cx='21.2' cy='2.8' r='1'/%3E %3Cpath d='M15.2 12 C11 4.5 3.5 4 2.3 8.6 C1.4 12.6 6.5 16 15.2 15.8 Z'/%3E%3Cpath d='M16.8 12 C21 4.5 28.5 4 29.7 8.6 C30.6 12.6 25.5 16 16.8 15.8 Z'/%3E %3Cpath d='M15.2 16.2 C9.5 16.2 4.8 19.8 6.4 24.6 C7.8 28.6 12.8 26.6 15.2 20.5 Z'/%3E%3Cpath d='M16.8 16.2 C22.5 16.2 27.2 19.8 25.6 24.6 C24.2 28.6 19.2 26.6 16.8 20.5 Z'/%3E %3Cellipse cx='16' cy='17.5' rx='1.5' ry='8'/%3E%3C/g%3E %3Cg stroke='%23151515' stroke-width='1.1' stroke-linecap='round' fill='none'%3E %3Cpath d='M15.3 8.5 Q13.5 4.5 10.8 2.8'/%3E%3Cpath d='M16.7 8.5 Q18.5 4.5 21.2 2.8'/%3E%3C/g%3E %3Ccircle cx='10.8' cy='2.8' r='1' fill='%23151515'/%3E%3Ccircle cx='21.2' cy='2.8' r='1' fill='%23151515'/%3E %3Cg stroke='%23151515' stroke-width='1.2' stroke-linejoin='round'%3E %3Cpath d='M15.2 12 C11 4.5 3.5 4 2.3 8.6 C1.4 12.6 6.5 16 15.2 15.8 Z' fill='%23f08a1c'/%3E %3Cpath d='M16.8 12 C21 4.5 28.5 4 29.7 8.6 C30.6 12.6 25.5 16 16.8 15.8 Z' fill='%23f08a1c'/%3E %3Cpath d='M15.2 16.2 C9.5 16.2 4.8 19.8 6.4 24.6 C7.8 28.6 12.8 26.6 15.2 20.5 Z' fill='%23ffb648'/%3E %3Cpath d='M16.8 16.2 C22.5 16.2 27.2 19.8 25.6 24.6 C24.2 28.6 19.2 26.6 16.8 20.5 Z' fill='%23ffb648'/%3E%3C/g%3E %3Cg fill='%23fff'%3E%3Ccircle cx='4.2' cy='9' r='.9'/%3E%3Ccircle cx='6.4' cy='6.9' r='.75'/%3E%3Ccircle cx='27.8' cy='9' r='.9'/%3E %3Ccircle cx='25.6' cy='6.9' r='.75'/%3E%3Ccircle cx='8.2' cy='24.4' r='.75'/%3E%3Ccircle cx='23.8' cy='24.4' r='.75'/%3E%3C/g%3E %3Cellipse cx='16' cy='17.5' rx='1.5' ry='8' fill='%23151515'/%3E%3Ccircle cx='16' cy='9.6' r='1.9' fill='%23151515'/%3E %3C/svg%3E") 16 9, auto !important; }
+  body { background:#232323; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
 
   .site-header { position:fixed; top:0; left:0; right:0; z-index:1500; height:110px; pointer-events:none;
                  background:linear-gradient(to bottom, #000 0%, #000 50%, rgba(0,0,0,.55) 72%, rgba(0,0,0,0) 100%); }
@@ -19,105 +20,220 @@
                        border:1px solid rgba(255,255,255,.45); white-space:nowrap; transition:background .15s, color .15s; }
   .site-header a.nav:hover { background:rgba(255,255,255,.15); }
   .site-header a.nav.current { background:#fff; color:#000; border-color:#fff; }
-  @media (max-width: 720px) { .site-header .brand { display:none; } .site-header nav { gap:6px; padding:0 10px; }
+  @media (max-width: 720px) { .site-header .brand { display:none; }
+                              .site-header nav { gap:6px; padding:0 10px; overflow-x:auto; scrollbar-width:none; }
+                              .site-header nav::-webkit-scrollbar { display:none; }
                               .site-header a.nav { font-size:12px; padding:6px 9px; } }
 
-  .stage { position:absolute; top:118px; bottom:72px; left:0; right:0; display:flex; align-items:center; justify-content:center; }
-  #book { width:100%; height:100%; }
-  #book .page { background:#fff; overflow:hidden; }
-  #book .page img { width:100%; height:100%; object-fit:contain; display:block; user-select:none; -webkit-user-drag:none; }
-  .controls { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:16px; }
-  .controls button { background:#fff; color:#000; border:none; border-radius:999px; padding:9px 20px; font-size:14px; cursor:pointer; }
-  .controls button:disabled { opacity:.35; cursor:default; }
-  .controls button:focus-visible { outline:3px solid #ffd60a; outline-offset:2px; }
-  .controls .count { min-width:120px; text-align:center; font-size:14px; color:#ddd; font-variant-numeric:tabular-nums; }
-  .hint { position:absolute; top:88px; left:0; right:0; text-align:center; font-size:12px; color:#aaa; }
-  .empty { max-width:520px; text-align:center; color:#ccc; line-height:1.5; padding:24px; }
-  /* page-flip library styles */
-  .stf__parent{position:relative;display:block;box-sizing:border-box;transform:translateZ(0);touch-action:pan-y}
-  .sft__wrapper{position:relative;width:100%;box-sizing:border-box}
-  .stf__parent canvas{position:absolute;width:100%;height:100%;left:0;top:0}
-  .stf__block{position:absolute;width:100%;height:100%;box-sizing:border-box;perspective:2000px}
-  .stf__item{display:none;position:absolute;transform-style:preserve-3d}
-  .stf__outerShadow,.stf__innerShadow,.stf__hardShadow,.stf__hardInnerShadow{position:absolute;left:0;top:0}
-  /* simple viewer used only if the flip library can't load */
-  .simple { position:relative; height:100%; aspect-ratio:var(--ar); max-width:92vw; background:#fff; perspective:1600px; }
-  .simple img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#fff; }
+  main { box-sizing:border-box; min-height:100vh; padding:96px 28px 28px; display:flex; flex-direction:column; }
+  .intro { text-align:center; margin:0 0 18px; }
+  .intro h1 { font:400 clamp(26px, 3.2vw, 40px) "Times New Roman", Times, serif; margin:0 0 4px; }
+  .intro p { margin:0; color:#bbb; font-size:14px; }
+  .layout { flex:1; display:grid; grid-template-columns:minmax(150px, 210px) minmax(0, 1fr) minmax(150px, 210px);
+            gap:28px; align-items:center; max-width:1500px; width:100%; margin:0 auto; }
+  .side { display:flex; flex-direction:column; gap:22px; }
+
+  /* Icon tiles */
+  .tile { display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; padding:16px 12px 14px;
+          background:#fff; color:#1b1b1b; border:none; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,.35);
+          font:inherit; transition:transform .2s, box-shadow .2s; perspective:600px; }
+  .tile:hover { transform:translateY(-4px); box-shadow:0 12px 26px rgba(0,0,0,.45); }
+  .tile:focus-visible { outline:3px solid #ffd60a; outline-offset:3px; }
+  .tile .pic { width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; }
+  .tile .pic img { max-width:100%; max-height:100%; object-fit:contain; transition:transform .45s; }
+  .tile .pic .ph { font:400 clamp(18px, 2vw, 28px)/1.15 "Times New Roman", Times, serif; color:#555; text-align:center; }
+  .tile:hover .pic img { transform:rotateY(18deg); }
+  .tile .name { font:600 15px "Times New Roman", Times, serif; text-align:center; line-height:1.2; }
+  .tile .more { font-size:11px; color:#777; letter-spacing:.06em; text-transform:uppercase; }
+
+  /* Slideshow */
+  .show { position:relative; width:100%; height:min(68vh, 760px); min-height:320px; border-radius:16px; overflow:hidden;
+          background:#111; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .show img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .9s ease; }
+  .show img.on { opacity:1; }
+  .show .arrow { position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%;
+                 border:none; background:rgba(255,255,255,.88); color:#000; font-size:22px; line-height:46px; padding:0;
+                 box-shadow:0 2px 8px rgba(0,0,0,.4); transition:background .15s; }
+  .show .arrow:hover { background:#fff; }
+  .show .arrow:focus-visible { outline:3px solid #ffd60a; outline-offset:2px; }
+  .show .prev { left:14px; } .show .next { right:14px; }
+  .dots { display:flex; justify-content:center; gap:8px; margin-top:14px; }
+  .dots button { width:10px; height:10px; padding:0; border-radius:50%; border:none; background:rgba(255,255,255,.35); }
+  .dots button.on { background:#fff; transform:scale(1.25); }
+  .empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+           color:#bbb; padding:24px; line-height:1.5; }
+
+  /* Flip-over pop-up */
+  .overlay { position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; padding:24px;
+             background:rgba(0,0,0,0); visibility:hidden; transition:background .35s, visibility 0s .5s; }
+  .overlay.open { background:rgba(0,0,0,.62); visibility:visible; transition:background .35s; }
+  .card { position:relative; width:min(560px, 92vw); height:420px; max-height:84vh; perspective:1400px;
+          transform:scale(.6); opacity:0; transition:transform .35s ease, opacity .35s ease; }
+  .overlay.open .card { transform:scale(1); opacity:1; }
+  .card .inner { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .75s cubic-bezier(.3,.7,.3,1); }
+  .card.flipped .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:18px;
+          background:#fff; color:#1b1b1b; box-shadow:0 18px 50px rgba(0,0,0,.55); overflow:hidden; }
+  .front { display:flex; align-items:center; justify-content:center; padding:40px; box-sizing:border-box; }
+  .front img { max-width:80%; max-height:80%; object-fit:contain; }
+  .front .ph { font:400 44px "Times New Roman", Times, serif; color:#444; }
+  .back { transform:rotateY(180deg); padding:34px 34px 28px; box-sizing:border-box; overflow-y:auto; }
+  .back h2 { text-align:center; font:700 30px/1.15 "Times New Roman", Times, serif; margin:0 0 8px; }
+  .back .sub { text-align:center; font:italic 400 18px/1.35 "Times New Roman", Times, serif; color:#444; margin:0 0 18px; }
+  .back ul { margin:0; padding-left:22px; font-size:15px; line-height:1.55; }
+  .back li { margin:0 0 7px; }
+  .back li::marker { color:#2e7d32; }
+  .back .none { text-align:center; color:#777; }
+  .close { position:absolute; top:12px; right:12px; z-index:2; width:36px; height:36px; border-radius:50%; border:none;
+           background:#f0f0f0; color:#222; font-size:20px; line-height:36px; padding:0; }
+  .close:hover { background:#e2e2e2; }
+  .close:focus-visible { outline:3px solid #ffd60a; outline-offset:2px; }
+
+  @media (max-width: 900px) {
+    main { padding:88px 16px 24px; }
+    .layout { grid-template-columns:minmax(0, 1fr); gap:16px; }
+    .show-wrap { order:-1; }
+    .side { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .tile { padding:12px 10px; }
+    .tile .pic { aspect-ratio:4 / 3; }
+    .tile .more { display:none; }
+    .show { height:62vw; min-height:200px; }
+    .show .arrow { width:38px; height:38px; line-height:38px; font-size:18px; }
+    .back { padding:30px 22px 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .show img, .card, .card .inner, .tile, .tile .pic img { transition:none; }
+  }
 </style>
 </head>
 <body>
-<header class="site-header"><nav><span class="brand">The Future of Land Bank Properties in Kansas City</span><a class="nav" href="index.html">&#8962; Home</a><a class="nav" href="map.html">Mapping the Land Bank</a><a class="nav current" href="assets.html" aria-current="page">Imagining Community-Based Assets</a><a class="nav" href="guide.html">Application Guide</a></nav></header>
-<div class="hint">Click a page, use the arrow keys, or the buttons below to turn pages</div>
-<div class="stage"><div id="book"></div></div>
-<div class="controls">
-  <button id="prev" type="button" aria-label="Previous page">&#8592; Previous</button>
-  <span class="count" id="count" aria-live="polite"></span>
-  <button id="next" type="button" aria-label="Next page">Next &#8594;</button>
+<header class="site-header"><nav><span class="brand">The Future of Land Bank Properties in Kansas City</span><a class="nav" href="index.html">&#8962; Home</a><a class="nav" href="map.html">Mapping the Land Bank</a><a class="nav current" href="assets.html" aria-current="page">Imagining Community-Based Assets</a><a class="nav" href="guide.html">Application Toolkit</a></nav></header>
+<main>
+  <div class="intro">
+    <h1>Imagining Community-Based Assets</h1>
+    <p>Pocket parks for Land Bank lots &middot; click an icon to learn more</p>
+  </div>
+  <div class="layout">
+    <div class="side" id="left"></div>
+    <div class="show-wrap">
+      <div class="show" id="show" aria-roledescription="carousel" aria-label="Pocket park ideas"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="side" id="right"></div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <button class="close" id="close" type="button" aria-label="Close">&times;</button>
+    <div class="inner">
+      <div class="face front" id="front"></div>
+      <div class="face back" id="back"></div>
+    </div>
+  </div>
 </div>
+
 <script>
-const PAGES = [{"src": "img/asset-page-001.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-002.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-003.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-004.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-005.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-006.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-007.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-008.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-009.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-010.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-011.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-012.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-013.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-014.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-015.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-016.jpg", "w": 1600, "h": 900}, {"src": "img/asset-page-017.jpg", "w": 1600, "h": 900}];          // [{src, w, h}]
-const book = document.getElementById('book');
-const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
-const countEl = document.getElementById('count');
+const SLIDES = [{"src": "img/pocket_parks/park1.png", "name": "park1.png"}, {"src": "img/pocket_parks/park2.png", "name": "park2.png"}, {"src": "img/pocket_parks/park3.png", "name": "park3.png"}, {"src": "img/pocket_parks/park4.png", "name": "park4.png"}];     // [{src, name}]
+const ICONS = [{"key": "bike", "label": "Fish Bike Rack", "img": "img/pocket_parks/bike.png", "title": "Fish Bike Rack", "subtitle": "Mobility", "bullets": ["Provides a place for those to leave there bike when visiting the park or nearby establishments", "Unique design draws people to the area", "Support local artists by commissioning them to design a bike rack"]}, {"key": "butterfly", "label": "Butterfly Shade Roof", "img": "img/pocket_parks/butterfly.png", "title": "Butterfly Shade Roof", "subtitle": "Energy and Natural Systems", "bullets": ["Rain barrel holds up to 94 gallons of rain water to be used to water the community planter boxes", "Solar panel provides power to charge up to 4 cell phones", "Shade and picnic bench provide a third place to rest", "Support local artists by commissioning them to design the shade roof"]}, {"key": "composter", "label": "Solar Rotated Composter", "img": "img/pocket_parks/composter.png", "title": "Solar Rotated Composter", "subtitle": "Waste & Materials, Food, and Natural Systems", "bullets": ["Solar panel provides power to rotate compost", "Electronic controller ensures timing of rotation is correct", "Compost can be used in the planter boxes"]}, {"key": "planter_box", "label": "Community Planter Boxes", "img": "img/pocket_parks/planter_box.png", "title": "Community Planter Boxes", "subtitle": "Food & Natural Systems", "bullets": ["Crops such as tomatoes or leafy greens", "Must use raised planter boxes to keep toxins out of the produce"]}];       // [{key, label, img, title, subtitle, bullets}]
+const SECONDS = 5;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let spreads = false;
-function showCount(i) {
-  const two = spreads && i > 0 && i + 1 < PAGES.length;
-  countEl.textContent = two ? `Pages ${i + 1}\u2013${i + 2} of ${PAGES.length}` : `Page ${i + 1} of ${PAGES.length}`;
-  prevBtn.disabled = i <= 0; nextBtn.disabled = i >= PAGES.length - 1;
-}
-
-if (!PAGES.length) {
-  book.outerHTML = '<div class="empty">The flipbook pages haven’t been created yet. Put <b>assets.pdf</b> in the same folder as the CSV, run <code>pip install pymupdf</code>, then run the map script again.</div>';
-  document.querySelector('.controls').style.display = 'none';
-  document.querySelector('.hint').style.display = 'none';
-} else if (window.St && St.PageFlip) {
-  const W = PAGES[0].w, H = PAGES[0].h, landscape = W > H;
-  PAGES.forEach(p => {
-    const d = document.createElement('div'); d.className = 'page';
-    d.innerHTML = `<img src="${p.src}" alt="">`;
-    book.appendChild(d);
-  });
-  const flip = new St.PageFlip(book, {
-    width: W, height: H, size: 'stretch',
-    minWidth: landscape ? 100000 : 250,   // landscape pages: one page at a time
-    maxWidth: 2400, minHeight: 200, maxHeight: 3000,
-    showCover: true, usePortrait: true, maxShadowOpacity: 0.45,
-    mobileScrollSupport: false, flippingTime: 800,
-  });
-  flip.loadFromHTML(book.querySelectorAll('.page'));
-  spreads = flip.getOrientation() === 'landscape';
-  showCount(0);
-  flip.on('flip', e => showCount(e.data));
-  flip.on('changeOrientation', e => { spreads = e.data === 'landscape'; showCount(flip.getCurrentPageIndex()); });
-  prevBtn.onclick = () => flip.flipPrev();
-  nextBtn.onclick = () => flip.flipNext();
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); flip.flipNext(); }
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flip.flipPrev(); }
-  });
+// ---------- Slideshow ----------
+const show = document.getElementById('show'), dots = document.getElementById('dots');
+let cur = 0, timer = null, paused = false;
+if (!SLIDES.length) {
+  show.innerHTML = '<div class="empty">No park photos found. Put park1.png, park2.png, &hellip; in the <b>pocket_parks</b> folder and run the script again.</div>';
 } else {
-  // Fallback: one page at a time with a turn animation
-  let i = 0;
-  book.innerHTML = '';
-  const box = document.createElement('div'); box.className = 'simple';
-  box.style.setProperty('--ar', PAGES[0].w + ' / ' + PAGES[0].h);
-  const img = document.createElement('img'); box.appendChild(img); book.appendChild(box);
-  book.style.display = 'flex'; book.style.justifyContent = 'center';
-  const go = n => { if (n < 0 || n >= PAGES.length) return;
-    const dir = n > i ? 1 : -1; i = n;
-    img.animate([{ transform: 'rotateY(0deg)', opacity: 1 }, { transform: `rotateY(${-90 * dir}deg)`, opacity: .4 }],
-                { duration: 220, easing: 'ease-in' }).onfinish = () => {
-      img.src = PAGES[i].src;
-      img.animate([{ transform: `rotateY(${90 * dir}deg)`, opacity: .4 }, { transform: 'rotateY(0deg)', opacity: 1 }],
-                  { duration: 260, easing: 'ease-out' });
-      showCount(i); };
-  };
-  img.src = PAGES[0].src; showCount(0);
-  box.onclick = e => { const r = box.getBoundingClientRect(); go(e.clientX - r.left < r.width / 3 ? i - 1 : i + 1); };
-  prevBtn.onclick = () => go(i - 1); nextBtn.onclick = () => go(i + 1);
-  document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+  SLIDES.forEach((s, i) => {
+    const img = document.createElement('img');
+    img.src = s.src; img.alt = 'Pocket park idea ' + (i + 1);
+    if (i === 0) img.className = 'on';
+    show.appendChild(img);
+    const d = document.createElement('button');
+    d.type = 'button'; d.setAttribute('aria-label', 'Show photo ' + (i + 1));
+    if (i === 0) d.className = 'on';
+    d.onclick = () => go(i, true);
+    dots.appendChild(d);
+  });
+  if (SLIDES.length > 1) {
+    show.insertAdjacentHTML('beforeend',
+      '<button class="arrow prev" type="button" aria-label="Previous photo">&#8249;</button>' +
+      '<button class="arrow next" type="button" aria-label="Next photo">&#8250;</button>');
+    show.querySelector('.prev').onclick = () => go(cur - 1, true);
+    show.querySelector('.next').onclick = () => go(cur + 1, true);
+  }
 }
+function go(n, byUser) {
+  if (!SLIDES.length) return;
+  cur = (n + SLIDES.length) % SLIDES.length;
+  show.querySelectorAll('img').forEach((im, i) => im.classList.toggle('on', i === cur));
+  dots.querySelectorAll('button').forEach((d, i) => d.classList.toggle('on', i === cur));
+  if (byUser) restart();
+}
+function restart() {
+  clearInterval(timer);
+  if (SLIDES.length > 1 && !paused && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    timer = setInterval(() => go(cur + 1), SECONDS * 1000);
+}
+show.addEventListener('mouseenter', () => { paused = true; clearInterval(timer); });
+show.addEventListener('mouseleave', () => { paused = false; restart(); });
+restart();
+
+// ---------- Icon tiles ----------
+const left = document.getElementById('left'), right = document.getElementById('right');
+const half = Math.ceil(ICONS.length / 2);
+ICONS.forEach((ic, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tile';
+  b.setAttribute('aria-label', ic.label + ' – learn more');
+  b.innerHTML = `<div class="pic">${ic.img ? `<img src="${esc(ic.img)}" alt="">` : `<div class="ph">${esc(ic.label)}</div>`}</div>
+    <div class="name">${esc(ic.label)}</div><div class="more">Click to learn more</div>`;
+  b.onclick = () => openCard(ic, b);
+  (i < half ? left : right).appendChild(b);
+});
+
+// ---------- Flip-over pop-up ----------
+const overlay = document.getElementById('overlay'), card = document.getElementById('card');
+const front = document.getElementById('front'), back = document.getElementById('back');
+let lastTile = null, flipTimer = null;
+function openCard(ic, tile) {
+  lastTile = tile;
+  front.innerHTML = ic.img ? `<img src="${esc(ic.img)}" alt="">` : `<div class="ph">${esc(ic.label)}</div>`;
+  const list = ic.bullets.length ? `<ul>${ic.bullets.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+  back.innerHTML = `<h2 id="cardTitle">${esc(ic.title)}</h2>` +
+    (ic.subtitle ? `<p class="sub">${esc(ic.subtitle)}</p>` : '') +
+    (list || (ic.subtitle ? '' : `<p class="none">No description yet. Add ${esc(ic.key)}_description.txt to the pocket_parks folder.</p>`));
+  back.scrollTop = 0;
+  // Size the card to fit its text (at least 340px, at most 84% of the window)
+  const probe = back.cloneNode(true);
+  probe.style.cssText = 'position:absolute;visibility:hidden;transform:none;inset:auto;height:auto;width:' + card.offsetWidth + 'px';
+  document.body.appendChild(probe);
+  card.style.height = Math.max(340, Math.min(probe.offsetHeight + 2, innerHeight * 0.84)) + 'px';
+  probe.remove();
+  card.classList.remove('flipped');
+  overlay.classList.add('open'); overlay.setAttribute('aria-hidden', 'false');
+  clearTimeout(flipTimer);
+  flipTimer = setTimeout(() => card.classList.add('flipped'), 380);   // show the icon, then turn it over
+  document.getElementById('close').focus({ preventScroll: true });
+}
+function closeCard() {
+  if (!overlay.classList.contains('open')) return;
+  clearTimeout(flipTimer);
+  card.classList.remove('flipped');
+  flipTimer = setTimeout(() => {
+    overlay.classList.remove('open'); overlay.setAttribute('aria-hidden', 'true');
+    if (lastTile) lastTile.focus({ preventScroll: true });
+  }, 420);
+}
+document.getElementById('close').onclick = closeCard;
+overlay.addEventListener('click', e => { if (e.target === overlay) closeCard(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCard();
+  if (overlay.classList.contains('open')) return;
+  if (e.key === 'ArrowRight') go(cur + 1, true);
+  if (e.key === 'ArrowLeft') go(cur - 1, true);
+});
 </script>
 </body>
 </html>

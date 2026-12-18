@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Application Guide</title>
+<title>Application Toolkit</title>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 <style>
   html, body { margin:0; height:100%; overflow:hidden; }
+  /* Butterfly mouse pointer on every element (links, buttons, map, flipbook) */
+  html, body, *, *::before, *::after { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E %3Cg stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='%23fff'%3E %3Cpath d='M15.3 8.5 Q13.5 4.5 10.8 2.8' fill='none'/%3E%3Cpath d='M16.7 8.5 Q18.5 4.5 21.2 2.8' fill='none'/%3E %3Ccircle cx='10.8' cy='2.8' r='1'/%3E%3Ccircle cx='21.2' cy='2.8' r='1'/%3E %3Cpath d='M15.2 12 C11 4.5 3.5 4 2.3 8.6 C1.4 12.6 6.5 16 15.2 15.8 Z'/%3E%3Cpath d='M16.8 12 C21 4.5 28.5 4 29.7 8.6 C30.6 12.6 25.5 16 16.8 15.8 Z'/%3E %3Cpath d='M15.2 16.2 C9.5 16.2 4.8 19.8 6.4 24.6 C7.8 28.6 12.8 26.6 15.2 20.5 Z'/%3E%3Cpath d='M16.8 16.2 C22.5 16.2 27.2 19.8 25.6 24.6 C24.2 28.6 19.2 26.6 16.8 20.5 Z'/%3E %3Cellipse cx='16' cy='17.5' rx='1.5' ry='8'/%3E%3C/g%3E %3Cg stroke='%23151515' stroke-width='1.1' stroke-linecap='round' fill='none'%3E %3Cpath d='M15.3 8.5 Q13.5 4.5 10.8 2.8'/%3E%3Cpath d='M16.7 8.5 Q18.5 4.5 21.2 2.8'/%3E%3C/g%3E %3Ccircle cx='10.8' cy='2.8' r='1' fill='%23151515'/%3E%3Ccircle cx='21.2' cy='2.8' r='1' fill='%23151515'/%3E %3Cg stroke='%23151515' stroke-width='1.2' stroke-linejoin='round'%3E %3Cpath d='M15.2 12 C11 4.5 3.5 4 2.3 8.6 C1.4 12.6 6.5 16 15.2 15.8 Z' fill='%23f08a1c'/%3E %3Cpath d='M16.8 12 C21 4.5 28.5 4 29.7 8.6 C30.6 12.6 25.5 16 16.8 15.8 Z' fill='%23f08a1c'/%3E %3Cpath d='M15.2 16.2 C9.5 16.2 4.8 19.8 6.4 24.6 C7.8 28.6 12.8 26.6 15.2 20.5 Z' fill='%23ffb648'/%3E %3Cpath d='M16.8 16.2 C22.5 16.2 27.2 19.8 25.6 24.6 C24.2 28.6 19.2 26.6 16.8 20.5 Z' fill='%23ffb648'/%3E%3C/g%3E %3Cg fill='%23fff'%3E%3Ccircle cx='4.2' cy='9' r='.9'/%3E%3Ccircle cx='6.4' cy='6.9' r='.75'/%3E%3Ccircle cx='27.8' cy='9' r='.9'/%3E %3Ccircle cx='25.6' cy='6.9' r='.75'/%3E%3Ccircle cx='8.2' cy='24.4' r='.75'/%3E%3Ccircle cx='23.8' cy='24.4' r='.75'/%3E%3C/g%3E %3Cellipse cx='16' cy='17.5' rx='1.5' ry='8' fill='%23151515'/%3E%3Ccircle cx='16' cy='9.6' r='1.9' fill='%23151515'/%3E %3C/svg%3E") 16 9, auto !important; }
   body { background:#2a2a2a; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
 
   .site-header { position:fixed; top:0; left:0; right:0; z-index:1500; height:110px; pointer-events:none;
@@ -19,7 +21,9 @@
                        border:1px solid rgba(255,255,255,.45); white-space:nowrap; transition:background .15s, color .15s; }
   .site-header a.nav:hover { background:rgba(255,255,255,.15); }
   .site-header a.nav.current { background:#fff; color:#000; border-color:#fff; }
-  @media (max-width: 720px) { .site-header .brand { display:none; } .site-header nav { gap:6px; padding:0 10px; }
+  @media (max-width: 720px) { .site-header .brand { display:none; }
+                              .site-header nav { gap:6px; padding:0 10px; overflow-x:auto; scrollbar-width:none; }
+                              .site-header nav::-webkit-scrollbar { display:none; }
                               .site-header a.nav { font-size:12px; padding:6px 9px; } }
 
   .stage { position:absolute; top:118px; bottom:72px; left:0; right:0; display:flex; align-items:center; justify-content:center; }
@@ -29,6 +33,11 @@
   .controls { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:16px; }
   .controls button { background:#fff; color:#000; border:none; border-radius:999px; padding:9px 20px; font-size:14px; cursor:pointer; }
   .controls button:disabled { opacity:.35; cursor:default; }
+  .controls a.dl { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.75); border-radius:999px;
+                   padding:8px 18px; font-size:14px; text-decoration:none; white-space:nowrap; transition:background .15s, color .15s; }
+  .controls a.dl:hover { background:#fff; color:#000; }
+  .controls a.dl:focus-visible { outline:3px solid #ffd60a; outline-offset:2px; }
+  @media (max-width: 640px) { .controls { flex-wrap:wrap; gap:8px 12px; bottom:10px; } }
   .controls button:focus-visible { outline:3px solid #ffd60a; outline-offset:2px; }
   .controls .count { min-width:120px; text-align:center; font-size:14px; color:#ddd; font-variant-numeric:tabular-nums; }
   .hint { position:absolute; top:88px; left:0; right:0; text-align:center; font-size:12px; color:#aaa; }
@@ -43,19 +52,165 @@
   /* simple viewer used only if the flip library can't load */
   .simple { position:relative; height:100%; aspect-ratio:var(--ar); max-width:92vw; background:#fff; perspective:1600px; }
   .simple img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#fff; }
+  /* Intro video pop-up */
+  .vid { position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; padding:24px;
+         background:rgba(0,0,0,.82); opacity:0; visibility:hidden; transition:opacity .35s, visibility 0s .35s; }
+  .vid.open { opacity:1; visibility:visible; transition:opacity .35s; }
+  .vid .box { position:relative; width:min(1100px, 94vw, calc(76vh * 16 / 9)); }
+  .vid .frame { position:relative; width:100%; aspect-ratio:16 / 9; background:#000; border-radius:12px; overflow:hidden;
+                box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .vid .frame iframe, .vid .frame #ytPlayer { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .vid .fallback { position:absolute; inset:0; z-index:2; background:#000; display:none; flex-direction:column; align-items:center; justify-content:center;
+                   gap:14px; color:#ddd; text-align:center; padding:24px; font-size:15px; }
+  .vid .fallback.on { display:flex; }
+  .vid .fallback small { color:#999; max-width:520px; line-height:1.5; }
+  .vid .yt { color:#fff; font-size:13px; margin-right:12px; }
+  .vid .bar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; }
+  .vid .title { font:400 22px "Times New Roman", Times, serif; color:#fff; }
+  .vid .sound, .vid .skip, .vid .fallback a { background:#fff; color:#000; border:none; border-radius:999px; padding:8px 16px; font-size:14px; }
+  .vid .fallback a { text-decoration:none; }
+  .vid .skip { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.7); }
+  .vid .x { position:absolute; z-index:5; top:-16px; right:-16px; width:40px; height:40px; border-radius:50%; border:none; background:#fff;
+            color:#000; font-size:24px; line-height:40px; padding:0; box-shadow:0 2px 10px rgba(0,0,0,.5); }
+  .vid button:focus-visible, #replayVideo:focus-visible { outline:3px solid #ffd60a; outline-offset:2px; }
+  @media (max-width: 600px) { .vid .x { top:-48px; right:0; } .vid .title { font-size:18px; } }
 </style>
 </head>
 <body>
-<header class="site-header"><nav><span class="brand">The Future of Land Bank Properties in Kansas City</span><a class="nav" href="index.html">&#8962; Home</a><a class="nav" href="map.html">Mapping the Land Bank</a><a class="nav" href="assets.html">Imagining Community-Based Assets</a><a class="nav current" href="guide.html" aria-current="page">Application Guide</a></nav></header>
+<header class="site-header"><nav><span class="brand">The Future of Land Bank Properties in Kansas City</span><a class="nav" href="index.html">&#8962; Home</a><a class="nav" href="map.html">Mapping the Land Bank</a><a class="nav" href="assets.html">Imagining Community-Based Assets</a><a class="nav current" href="guide.html" aria-current="page">Application Toolkit</a></nav></header>
+<div class="vid" id="vid" role="dialog" aria-modal="true" aria-label="Application Toolkit intro video" aria-hidden="true">
+  <div class="box">
+    <button class="x" id="vidClose" type="button" aria-label="Close video">&times;</button>
+    <div class="frame">
+      <div id="ytPlayer"></div>
+      <div class="fallback" id="vidFallback">
+        <span id="vidFallbackMsg">The video couldn&rsquo;t load here.</span>
+        <small id="vidFallbackTip"></small>
+        <a id="vidFallbackLink" href="#" target="_blank" rel="noopener">Watch it on YouTube &#8599;</a>
+      </div>
+    </div>
+    <div class="bar">
+      <span class="title">Application Toolkit &middot; Introduction</span>
+      <span>
+        <a class="yt" id="vidYouTube" href="#" target="_blank" rel="noopener">Open on YouTube &#8599;</a>
+        <button class="sound" id="vidSound" type="button" hidden>&#128264; Turn sound on</button>
+        <button class="skip" id="vidSkip" type="button">Skip to the toolkit &rarr;</button>
+      </span>
+    </div>
+  </div>
+</div>
 <div class="hint">Click a page, use the arrow keys, or the buttons below to turn pages</div>
 <div class="stage"><div id="book"></div></div>
 <div class="controls">
   <button id="prev" type="button" aria-label="Previous page">&#8592; Previous</button>
   <span class="count" id="count" aria-live="polite"></span>
   <button id="next" type="button" aria-label="Next page">Next &#8594;</button>
+  <button id="replayVideo" type="button" hidden>&#9654; Intro video</button>
+  <a class="dl" id="download" href="#" download hidden>&#11015; Download PDF</a>
 </div>
 <script>
-const PAGES = [{"src": "img/guide-page-001.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-002.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-003.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-004.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-005.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-006.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-007.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-008.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-009.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-010.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-011.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-012.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-013.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-014.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-015.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-016.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-017.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-018.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-019.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-020.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-021.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-022.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-023.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-024.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-025.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-026.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-027.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-028.jpg", "w": 1600, "h": 900}];          // [{src, w, h}]
+const VIDEO = "cumT24twGQk";          // YouTube video id, or null
+const PAGES = [{"src": "img/guide-page-001.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-002.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-003.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-004.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-005.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-006.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-007.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-008.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-009.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-010.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-011.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-012.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-013.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-014.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-015.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-016.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-017.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-018.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-019.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-020.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-021.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-022.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-023.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-024.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-025.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-026.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-027.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-028.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-029.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-030.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-031.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-032.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-033.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-034.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-035.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-036.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-037.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-038.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-039.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-040.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-041.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-042.jpg", "w": 1600, "h": 900}, {"src": "img/guide-page-043.jpg", "w": 1600, "h": 900}];          // [{src, w, h}]
+const DOWNLOAD = {"href": "downloads/guide.pdf", "name": "guide.pdf"};    // {href, name} of the PDF to download, or null
+if (DOWNLOAD) {
+  const dl = document.getElementById('download');
+  dl.href = DOWNLOAD.href; dl.setAttribute('download', DOWNLOAD.name); dl.hidden = false;
+  dl.title = 'Save ' + DOWNLOAD.name + ' to your computer';
+}
+
+// ---------- Intro video (YouTube): plays when the page opens, can be closed ----------
+(function () {
+  const box = document.getElementById('vid');
+  const soundBtn = document.getElementById('vidSound'), replay = document.getElementById('replayVideo');
+  const fallback = document.getElementById('vidFallback');
+  if (!VIDEO) { box.remove(); return; }
+  const watchUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(VIDEO);
+  document.getElementById('vidYouTube').href = watchUrl;
+  document.getElementById('vidFallbackLink').href = watchUrl;
+  replay.hidden = false;
+
+  let player = null, ready = false, lastFocus = null;
+  const isOpen = () => box.classList.contains('open');
+  const failed = (why) => {
+    const local = why === 'local';
+    document.getElementById('vidFallbackMsg').textContent = local
+      ? 'YouTube won\u2019t play videos on a page opened straight from your computer.'
+      : 'The video couldn\u2019t load here.';
+    document.getElementById('vidFallbackTip').textContent = local
+      ? 'It will play on the published website. To preview it, run python map_parcels.py and use the page it opens at localhost:8000.'
+      : '';
+    fallback.classList.add('on'); soundBtn.hidden = true;
+  };
+
+  function start() {                       // browsers only autoplay muted, so start muted
+    if (!ready) return;
+    player.seekTo(0, true); player.mute(); player.playVideo();
+    soundBtn.hidden = false;
+  }
+  function open() {
+    lastFocus = document.activeElement;
+    box.classList.add('open'); box.setAttribute('aria-hidden', 'false');
+    start();
+    document.getElementById('vidClose').focus({ preventScroll: true });
+  }
+  function close() {
+    if (!isOpen()) return;
+    if (ready) player.pauseVideo();
+    box.classList.remove('open'); box.setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  // YouTube needs to know which website the video is shown on (otherwise: Error 153,
+  // "Video player configuration error"). A page opened as a file has no website, so skip it.
+  const isLocalFile = location.protocol === 'file:';
+  let frame = null;
+  if (!isLocalFile) {
+    frame = document.createElement('iframe');
+    frame.id = 'ytPlayer';
+    frame.title = 'Application Toolkit intro video';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(VIDEO)
+      + '?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1'
+      + '&origin=' + encodeURIComponent(location.origin);
+    document.getElementById('ytPlayer').replaceWith(frame);
+  }
+
+  // Connect YouTube's player controls to that frame
+  window.onYouTubeIframeAPIReady = function () {
+    if (!frame) return;
+    player = new YT.Player(frame, {
+      events: {
+        onReady: () => { ready = true; if (isOpen()) start(); },
+        onStateChange: e => { if (e.data === YT.PlayerState.ENDED) close(); },   // closes when it finishes
+        onError: () => { frame.style.visibility = 'hidden'; failed(); },
+      },
+    });
+  };
+  if (isLocalFile) {
+    failed('local');
+  } else {
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    api.onerror = () => failed();
+    document.head.appendChild(api);
+    setTimeout(() => { if (!ready) failed(); }, 10000);   // no player after 10 s: offer the YouTube link
+  }
+
+  soundBtn.onclick = () => { if (ready) { player.unMute(); player.setVolume(100); player.playVideo(); } soundBtn.hidden = true; };
+  document.getElementById('vidClose').onclick = close;
+  document.getElementById('vidSkip').onclick = close;
+  box.addEventListener('click', e => { if (e.target === box) close(); });
+  replay.onclick = open;
+  // While the video is open, Escape closes it and arrow keys don't turn book pages
+  window.addEventListener('keydown', e => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') close();
+    e.stopImmediatePropagation();
+  }, true);
+  open();
+})();
 const book = document.getElementById('book');
 const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
 const countEl = document.getElementById('count');
@@ -69,7 +224,7 @@ function showCount(i) {
 
 if (!PAGES.length) {
   book.outerHTML = '<div class="empty">The flipbook pages haven’t been created yet. Put <b>guide.pdf</b> in the same folder as the CSV, run <code>pip install pymupdf</code>, then run the map script again.</div>';
-  document.querySelector('.controls').style.display = 'none';
+  ['prev', 'next', 'count'].forEach(id => document.getElementById(id).style.display = 'none');  // keep download/video buttons
   document.querySelector('.hint').style.display = 'none';
 } else if (window.St && St.PageFlip) {
   const W = PAGES[0].w, H = PAGES[0].h, landscape = W > H;
